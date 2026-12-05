@@ -1,7 +1,7 @@
 Package: ripserq
 Type: Package
 Title: Ports the Ripser program to R with minimal package structure
-Version: 1.0
+Version: 1.1
 Date: 2025-06-19
 Authors@R: person("Your", "Name", role = c("aut", "cre"),
       email = "your@email.com")
@@ -11,5 +11,7 @@ License: GPL (>= 2)
 Imports:
     Rcpp
 LinkingTo: Rcpp
-RoxygenNote: 7.3.2
+Suggests:
+    tinytest
 Encoding: UTF-8
+Config/roxygen2/version: 8.1.0

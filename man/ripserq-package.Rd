@@ -11,5 +11,10 @@ More about what it does (maybe more than one line).
 \author{
 \strong{Maintainer}: Your Name \email{your@email.com}
 
+Authors:
+\itemize{
+  \item Your Name \email{your@email.com}
+}
+
 }
 \keyword{internal}

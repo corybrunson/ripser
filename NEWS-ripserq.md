@@ -1,6 +1,12 @@
 This branch (`ripserq`) and its sub-branches are testing grounds for planned changes to {ripserr}.
 
-# next version
+# version 1.1
+
+## coefficient options
+
+Repeated compilation with different compile-time option settings is used to expose a prime-modulus-coefficients binding alongside the default mod-2 binding, which are dispatched at run time by the wrapper.
+
+# version 1.0
 
 ## float to double
 
