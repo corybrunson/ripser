@@ -4,7 +4,7 @@
 \alias{ripser_dist}
 \title{Calculate Persistent Homology via a Vietoris-Rips Filtration}
 \usage{
-ripser_dist(dataset, max_dim = 1L, threshold = Inf)
+ripser_dist(dataset, max_dim = 1L, threshold = Inf, p = 2L)
 }
 \arguments{
 \item{dataset}{"dist" object on which to compute persistent homology}
@@ -12,19 +12,30 @@ ripser_dist(dataset, max_dim = 1L, threshold = Inf)
 \item{max_dim}{maximum dimension}
 
 \item{threshold}{maximum diameter}
+
+\item{p}{positive integer modulus (>= 2). \code{p = 2} uses the Z/2Z build;
+any other positive integer uses the coefficient build with modulus \code{p}.}
 }
 \value{
-an empty list
+a list of persistence pairs by dimension
 }
 \description{
 This "externally exported" R function gives the user access to
-  the "internally exported" C++ function `ripser_cpp_dist()`.
+  the "internally exported" C++ function `ripser_cpp_dist()` to compute
+  persistent homology using a Vietoris-Rips filtration.
+}
+\details{
+The C++ source is compiled twice: without \code{USE_COEFFICIENTS}
+  (yielding computations that use coefficients in \eqn{Z/2Z}) and with
+  \code{USE_COEFFICIENTS} (\eqn{Z/}\code{p}\eqn{Z}). The R function
+  dispatches at run time to the appropriate compiled binding based on
+  \code{p}. The standalone C++ build remains compile-time controlled only.
 }
 \examples{
 
 # validate computation on toy data set
 dist_vec <- c(4, 3, 5, 5, 3, 4)
-result <- ripserq:::ripser_cpp_dist(
+result <- ripserq:::ripser_cpp_dist_2_binding(
   dist_vec,
   dim = 1,
   thresh = 6.0,
@@ -34,7 +45,7 @@ result <- ripserq:::ripser_cpp_dist(
 result
 
 # validate clustering (only 0-degree homology)
-ripserq:::ripser_cpp_dist(
+ripserq:::ripser_cpp_dist_2_binding(
   dist_vec,
   dim = 0,
   thresh = Inf,
@@ -43,7 +54,7 @@ ripserq:::ripser_cpp_dist(
 )
 
 # validate use of default threshold
-ripserq:::ripser_cpp_dist(
+ripserq:::ripser_cpp_dist_2_binding(
   dist_vec,
   dim = 1,
   thresh = Inf,
@@ -52,12 +63,12 @@ ripserq:::ripser_cpp_dist(
 )
 
 # test edge case
-ripserq:::ripser_cpp_dist(
+ripserq:::ripser_cpp_dist_2_binding(
   dist(matrix(c(0,0,0,1), ncol = 2)),
   dim = 1, thresh = 1, ratio = 1, p = 2
 )
 \dontrun{
-ripserq:::ripser_cpp_dist(
+ripserq:::ripser_cpp_dist_2_binding(
   dist(0),
   dim = 1, thresh = 1, ratio = 1, p = 2
 )
@@ -79,5 +90,35 @@ ripser_dist(
   UScitiesD,
   max_dim = 1, thresh = 800
 )
+
+# FIXME: inconsistent results using an alternative data set
+ripser_dist(
+  eurodist,
+  max_dim = 1, thresh = Inf
+)
+ripser_dist(
+  eurodist,
+  max_dim = 1, thresh = 600
+)
+
+# coefficient field matters: RP^2 has H1/H2 over Z/2Z but not over Z/3Z
+rp2 <- c(
+  1,1,1,1,1,1,1,1,2,2,2,2,
+    2,2,2,1,2,1,2,1,2,2,2,
+      2,2,2,1,2,1,1,2,2,2,
+        2,1,2,2,1,2,2,2,1,
+          2,1,1,2,2,2,2,1,
+            2,2,2,1,1,2,1,
+              2,2,1,1,2,1,
+                2,1,2,1,1,
+                  1,2,1,1,
+                    1,1,2,
+                      2,1,
+                        1
+)
+attr(rp2, "Size") <- 13L
+class(rp2) <- "dist"
+ripser_dist(rp2, max_dim = 2L, threshold = 2.5, p = 2L)  # H1, H2: [1,2)
+ripser_dist(rp2, max_dim = 2L, threshold = 2.5, p = 3L)  # H1, H2: empty
 
 }
