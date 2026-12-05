@@ -21,8 +21,18 @@ class(rp2) <- "dist"
 z2 <- ripser_dist(rp2, max_dim = 2L, threshold = 2.5, p = 2L)
 z3 <- ripser_dist(rp2, max_dim = 2L, threshold = 2.5, p = 3L)
 
-# direct comparison: results differ by modulus
+# results differ by modulus
 expect_false(identical(z2, z3))
+
+# difference is not due to option & binding
+z2_2 <- ripserq:::ripser_cpp_dist_2_binding(
+  rp2, dim = 2L, thresh = 2.5, ratio = 1., p = 2L
+)
+z2_p <- ripserq:::ripser_cpp_dist_p_binding(
+  rp2, dim = 2L, thresh = 2.5, ratio = 1., p = 2L
+)
+expect_true(identical(z2, z2_2))
+expect_true(identical(z2, z2_p))
 
 # no-USE_COEFFICIENTS build: H1 and H2 contain [1,2)
 expect_true(all(z2[[2]] - c(1, 2) < 1e-8))
